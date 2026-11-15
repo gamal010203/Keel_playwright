@@ -1,0 +1,2 @@
+const { chromium } = require('C:/Users/gemy/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+(async()=>{const b=await chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'});const p=await b.newPage();await p.goto('file:///C:/Users/gemy/Documents/ChatGPT/KEEL%20projecy/keel-auth-map.html');await p.pdf({path:'Keel-authentication-map-AR.pdf',format:'A4',printBackground:true,preferCSSPageSize:true});await b.close()})().catch(e=>{console.error(e);process.exit(1)});
