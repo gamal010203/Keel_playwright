@@ -1,0 +1,113 @@
+================================================================================
+PRTS - PLAYWRIGHT TYPESCRIPT PROJECT EXPLANATION
+================================================================================
+
+1. PROJECT OVERVIEW
+-------------------
+This project (`prts`) is a Playwright end-to-end test automation suite written in
+TypeScript. It includes default Playwright starter tests, custom scratch tests,
+and automated two-factor (TOTP) authentication for the KEEL web application
+(`https://keel.almohtawa.net`).
+
+--------------------------------------------------------------------------------
+2. ROOT & CONFIGURATION FILES
+--------------------------------------------------------------------------------
+- package.json
+  Defines the Node.js project (`prts`, CommonJS) and development dependencies:
+  `@playwright/test` and `@types/node`.
+
+- tsconfig.json
+  TypeScript configuration enabling Node.js type definitions (`"types": ["node"]`).
+
+- playwright.config.ts
+  Main Playwright configuration:
+  - `testDir`: `./tests`
+  - `fullyParallel`: `true`
+  - `reporter`: `'html'` (outputs to `playwright-report/`)
+  - `use.baseURL`: `https://keel.almohtawa.net`
+  - `use.trace`: `'on-first-retry'`
+  - Projects configured:
+    1. `setup`: Matches `auth.setup.ts` to authenticate and save browser state.
+    2. `chromium`: Desktop Chrome depending on `setup`, loading saved state
+       from `playwright/.auth/owner.json`.
+    3. `firefox`: Desktop Firefox.
+    4. `webkit`: Desktop Safari.
+
+- .gitignore
+  Excludes `node_modules/`, `/test-results/`, `/playwright-report/`,
+  `/blob-report/`, `/playwright/.cache/`, `/playwright/.auth/`, and
+  `tests/test-credentials.local.ts` so secrets and generated artifacts are
+  not committed to version control.
+
+- .github/workflows/playwright.yml
+  GitHub Actions CI workflow that runs on push/pull_request to `main`/`master`,
+  installs dependencies and Playwright browsers, executes `npx playwright test`,
+  and uploads `playwright-report/` as a workflow artifact.
+
+- playwright/.auth/owner.json (generated, gitignored)
+  Stores the authenticated browser cookies/state produced by `auth.setup.ts`
+  and reused by the `chromium` project.
+
+--------------------------------------------------------------------------------
+3. FILES IN THE `tests/` FOLDER
+--------------------------------------------------------------------------------
+1) tests/test-credentials.local.ts
+   - Purpose: Holds the local test account credentials used for automated
+     login in the test environment (gitignored).
+   - What it does: Exports a `testCredentials` object containing `account`,
+     `email`, `password`, and `totpSecret` (Base32 secret for TOTP), with
+     Arabic explanatory comments beside each line.
+
+2) tests/auth.setup.ts
+   - Purpose: Playwright setup script that performs automated KEEL login with
+     TOTP two-factor authentication and saves the authenticated session.
+   - What it does:
+     - Imports `testCredentials` from `./test-credentials.local.js`.
+     - Validates that all required credential fields are present.
+     - Navigates to `https://keel.almohtawa.net`.
+     - Fills in the account number (`#login-account`), email (`#login-email`),
+       and password (`#login-password`), then clicks the submit button.
+     - Waits for the TOTP input field (`#login-totp`) to become visible.
+     - Decodes the Base32 `totpSecret` and generates the current 6-digit TOTP
+       using HMAC-SHA1 with a 30-second time step (via Node's `node:crypto`).
+     - Fills the generated 6-digit code into `#login-totp` and submits.
+     - Asserts that the Arabic dashboard heading "الملخص" is visible.
+     - Ensures `playwright/.auth/` exists and saves the browser storage state
+       to `playwright/.auth/owner.json`.
+
+3) tests/authenticated.smoke.spec.ts
+   - Purpose: Authenticated smoke test verifying that a saved KEEL session
+     opens the dashboard without logging in again.
+   - What it does:
+     - Reads the `keel-session-*` cookie from the browser context (loaded from
+       `playwright/.auth/owner.json`), extracts the session UUID, and injects it
+       into `window.sessionStorage` under the `keel-session-context` key via
+       `page.addInitScript` (because Playwright `storageState` saves cookies and
+       `localStorage`, not `sessionStorage`).
+     - Navigates to `/` (resolved against `baseURL`).
+     - Verifies that the Arabic dashboard heading "الملخص" is visible.
+
+4) tests/example.spec.ts
+   - Purpose: Default Playwright starter example tests.
+   - What it does:
+     - `has title`: Opens `https://playwright.dev/` and asserts the page title
+       matches `/Playwright/`.
+     - `get started link`: Opens `https://playwright.dev/`, clicks the
+       "Get started" link, and asserts the "Installation" heading is visible.
+
+5) tests/TryTest.spec.ts
+   - Purpose: Custom starter/practice test suite (`TestSuit1`).
+   - What it does:
+     - `this is first test`: Navigates to `https://makerworld.com/en`.
+     - `this is first test 2` and `this is first test 3`: Empty placeholder
+       test cases ready for future steps.
+
+--------------------------------------------------------------------------------
+4. HOW TESTS RUN TOGETHER
+--------------------------------------------------------------------------------
+When running tests on `chromium` (for example:
+`npx playwright test tests/authenticated.smoke.spec.ts --project=chromium`),
+Playwright automatically runs the `setup` project (`tests/auth.setup.ts`)
+first, saves `playwright/.auth/owner.json`, and then runs the `chromium`
+tests using that saved authentication state.
+================================================================================
