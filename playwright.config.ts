@@ -1,8 +1,10 @@
 import { defineConfig } from '@playwright/test';
 import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 // Load private credentials without putting them in the test file.
-if (existsSync('.env.local')) process.loadEnvFile('.env.local');
+const envFile = fileURLToPath(new URL('./.env.local', import.meta.url));
+if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 export default defineConfig({
   testDir: './tests',

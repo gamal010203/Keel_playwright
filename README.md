@@ -24,7 +24,7 @@ Validation performed: TypeScript checking and Playwright test discovery. The cas
 
 ## Original dashboard login
 
-Start with **tests/login.spec.ts**. It contains one test, written in six numbered steps:
+Start with **tests/login.spec.ts**. It calls **support/dashboard-login.ts**, the same helper used by the cashier flow:
 
 1. Read credentials from .env.local.
 2. Open Keel.
@@ -59,7 +59,7 @@ Fill in `KEEL_ACCOUNT`, `KEEL_EMAIL`, `KEEL_PASSWORD`, and `KEEL_TOTP_SECRET`, t
 npm.cmd run login:step
 ```
 
-The browser and Playwright Inspector open. Use **Step over** to execute the next action and **Resume** to continue automatically. Follow the six numbered sections in the test source. Once the MFA fields appear, use **Resume** so the generated code does not expire while you pause between digits.
+The browser and Playwright Inspector open. Use **Step over** to execute the next action and **Resume** to continue automatically. Authentication steps are in the shared helper. Once the MFA fields appear, use **Resume** so the generated code does not expire while you pause between digits.
 
 Inspector can display entered credentials; keep its window private. Debug mode waits for your input without the usual test timeout.
 
@@ -77,7 +77,7 @@ This runs automatically with a visible browser. A passing test means the dashboa
 
 - **tests/login.spec.ts**: original dashboard login test.
 - **tests/cashier-login.spec.ts**: cashier activation and login flow.
-- **support/dashboard-login.ts**: dashboard authentication helper for the cashier flow.
+- **support/dashboard-login.ts**: shared dashboard authentication helper for both login flows.
 - **playwright.config.ts**: website URL, browser and timeouts.
 - **.env.local**: private credentials; excluded from Git.
 - **support/totp.ts**: generates the authenticator code. You can treat it as a helper while learning login.
