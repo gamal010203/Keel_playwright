@@ -1,15 +1,28 @@
 {
   "name": "prts",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {},
+  "description": "One simple Playwright TypeScript login test for Keel",
+  "scripts": {
+    "login": "playwright test tests/login.spec.ts --headed",
+    "login:step": "playwright test tests/login.spec.ts --debug",
+    "cashier": "playwright test tests/cashier-login.spec.ts --headed",
+    "cashier:step": "playwright test tests/cashier-login.spec.ts --debug",
+    "cashier:manual": "node --input-type=module -e \"process.env.KEEL_CASHIER_MANUAL_PIN='1'; process.argv=['node','playwright','test','tests/cashier-login.spec.ts','--headed']; await import('@playwright/test/cli');\"",
+    "test": "playwright test tests/login.spec.ts",
+    "test:headed": "playwright test tests/login.spec.ts --headed",
+    "typecheck": "tsc --noEmit"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "devDependencies": {
     "@playwright/test": "^1.65.0",
-    "@types/node": "^26.6.6"
+    "@types/node": "^22.20.7",
+    "typescript": "^7.0.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22"
   }
 }

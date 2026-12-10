@@ -7,3 +7,8 @@ node_modules/
 /playwright/.cache/
 /playwright/.auth/
 tests/test-credentials.local.ts
+.env
+.env.*
+!.env.example
+/reports/
+/.local/
