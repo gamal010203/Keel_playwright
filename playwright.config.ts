@@ -8,7 +8,7 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: ['login.spec.ts', 'cashier-login.spec.ts'],
+  testMatch: ['login.spec.ts', 'cashier-login.spec.ts', 'login-validation.spec.ts'],
   workers: 1,
   retries: 0,
   timeout: 60_000,

@@ -21,6 +21,7 @@
     "playwright.config.ts",
     "tests/login.spec.ts",
     "tests/cashier-login.spec.ts",
+    "tests/login-validation.spec.ts",
     "support/**/*.ts"
   ],
   "exclude": [

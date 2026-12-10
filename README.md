@@ -1,5 +1,9 @@
 # Keel dashboard and cashier login
 
+## Test cases
+
+See [LOGIN-TEST-CASES.md](LOGIN-TEST-CASES.md) for dashboard and cashier cases, execution status, and automated coverage. Run `npm.cmd run test:validation` for 14 isolated MFA and configuration checks without contacting Keel.
+
 ## Cashier web gate
 
 `tests/cashier-login.spec.ts` signs into the dashboard with the existing MFA helper, checks the selected device's branch, retrieves its activation code, and activates `/cashier` in a second tab. It then checks that the selected user has the cashier role and access to that branch before entering the existing user PIN.
