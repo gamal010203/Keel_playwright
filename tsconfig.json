@@ -1,7 +1,34 @@
 {
-    "compilerOptions": {
-        "types": [
-            "node"
-        ]
-    }
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node"
+    ],
+    "strict": true,
+    "noEmit": true,
+    "verbatimModuleSyntax": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "playwright.config.ts",
+    "tests/login.spec.ts",
+    "tests/cashier-login.spec.ts",
+    "tests/login-validation.spec.ts",
+    "support/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "reports",
+    "test-results",
+    "playwright-report",
+    "playwright/.auth"
+  ]
 }
